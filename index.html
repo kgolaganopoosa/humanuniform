@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1A2E05">
+  <meta name="description" content="Arcknowledge December Wallet — no hassle Mzanzi! Mobile-first PWA fintech wallet and counter-race preview.">
+  <!-- Five-petal filled flower favicon in #B9E619 on #1A2E05 -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231A2E05'/%3E%3Cg fill='%23B9E619' transform='translate(50 50)'%3E%3Cellipse cy='-20' rx='11' ry='20'/%3E%3Cellipse cy='-20' rx='11' ry='20' transform='rotate(72)'/%3E%3Cellipse cy='-20' rx='11' ry='20' transform='rotate(144)'/%3E%3Cellipse cy='-20' rx='11' ry='20' transform='rotate(216)'/%3E%3Cellipse cy='-20' rx='11' ry='20' transform='rotate(288)'/%3E%3Ccircle r='7' fill='%231A2E05'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Arcknowledge%20December%20Wallet%22%2C%22short_name%22%3A%22December%20Wallet%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f6f8ed%22%2C%22theme_color%22%3A%22%231A2E05%22%7D">
+  <title>Arcknowledge — December Wallet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: '#1A2E05',
+            lime: '#B9E619',
+            limeDark: '#9bc40e',
+            paper: '#f6f8ed',
+            muted: '#6c775d',
+            line: '#e7ebdc'
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif']
+          },
+          boxShadow: {
+            soft: '0 18px 50px rgba(26, 46, 5, 0.08)',
+            pill: '0 14px 36px rgba(26, 46, 5, 0.28)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #f6f8ed;
+      color: #1A2E05;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .game-ring::after {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border: 40px solid rgba(185, 230, 25, 0.11);
+      border-radius: 9999px;
+      right: -75px;
+      top: -115px;
+      pointer-events: none;
+    }
+    .game-ring::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border: 24px solid rgba(185, 230, 25, 0.07);
+      border-radius: 9999px;
+      left: -60px;
+      bottom: -80px;
+      pointer-events: none;
+    }
+    .toast-enter { animation: toastIn 0.25s ease-out forwards; }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 16px) scale(0.96); }
+      to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    }
+    .btn-press:active { transform: scale(0.96); }
+    .shuffle-anim { transition: transform 0.16s ease, background-color 0.16s ease; }
+    /* Custom scrollbar for dialogs */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5e5; border-radius: 8px; }
+    ::-webkit-scrollbar-thumb { background: #c9d4b2; border-radius: 8px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-lime selection:text-ink">
+
+  <!-- Toast Container (replaces alert/confirm) -->
+  <div id="toastRoot" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] flex flex-col gap-2 items-center pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 z-[90] pointer-events-none w-full h-full"></canvas>
+
+  <!-- Main Shell -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-32">
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="h-[78px] flex items-center justify-between gap-3 border-b border-line sticky top-0 z-30 bg-paper/90 backdrop-blur-md -mx-4 sm:-mx-6 px-4 sm:px-6">
+      <button type="button" data-nav="home" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <!-- Five-petal filled flower SVG icon in #B9E619 on #1A2E05 -->
+        <span class="w-10 h-10 rounded-xl bg-ink flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+          <svg viewBox="0 0 100 100" class="w-7 h-7" aria-hidden="true">
+            <g fill="#B9E619" transform="translate(50 50)">
+              <ellipse cy="-21" rx="11.5" ry="20"/>
+              <ellipse cy="-21" rx="11.5" ry="20" transform="rotate(72)"/>
+              <ellipse cy="-21" rx="11.5" ry="20" transform="rotate(144)"/>
+              <ellipse cy="-21" rx="11.5" ry="20" transform="rotate(216)"/>
+              <ellipse cy="-21" rx="11.5" ry="20" transform="rotate(288)"/>
+              <circle r="7.5" fill="#1A2E05"/>
+            </g>
+          </svg>
+        </span>
+        <span class="leading-tight">
+          <span class="block text-[19px] sm:text-[21px] font-black tracking-tight text-ink">Arcknowledge</span>
+          <span class="block text-[10px] font-bold uppercase tracking-[0.18em] text-muted -mt-0.5">December Wallet</span>
+        </span>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Wallet Dropdown -->
+        <div class="relative">
+          <button id="walletBtn" type="button" aria-expanded="false" aria-haspopup="menu"
+            class="flex items-center gap-1.5 bg-white border border-line hover:border-ink/20 px-3 sm:px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold text-ink shadow-sm transition btn-press">
+            <span>Wallet: <span id="walletAmount">R0.00</span></span>
+            <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="walletMenu" role="menu" class="hidden absolute right-0 top-[52px] w-52 bg-white border border-line rounded-2xl shadow-soft p-2 z-40">
+            <button type="button" role="menuitem" data-open="deposit" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-ink hover:bg-paper transition">
+              <span class="w-7 h-7 rounded-lg bg-lime/30 text-ink flex items-center justify-center text-base">+</span>
+              Deposit
+            </button>
+            <button type="button" role="menuitem" data-open="withdraw" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-ink hover:bg-paper transition">
+              <span class="w-7 h-7 rounded-lg bg-ink/10 text-ink flex items-center justify-center text-sm">↗</span>
+              Withdraw
+            </button>
+            <button type="button" role="menuitem" data-open="transactions" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-ink hover:bg-paper transition">
+              <span class="w-7 h-7 rounded-lg bg-ink/10 text-ink flex items-center justify-center text-sm">▤</span>
+              Transactions
+            </button>
+          </div>
+        </div>
+
+        <!-- Avatar Button -->
+        <button id="accountBtn" type="button" aria-label="Account"
+          class="w-10 h-10 rounded-full bg-ink text-lime font-black text-sm flex items-center justify-center shadow-sm hover:opacity-90 transition btn-press">
+          A
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== HOME PAGE ===================== -->
+    <main id="page-home" class="pt-6 sm:pt-10">
+
+      <!-- HERO SECTION -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 bg-[#eaf3c8] text-[#425c08] px-3.5 py-1.5 rounded-full text-[11px] font-black uppercase tracking-[0.14em]">
+            <span class="w-2 h-2 rounded-full bg-[#6e9900]"></span>
+            December Wallet · South Africa
+          </div>
+
+          <h1 class="mt-5 text-[40px] sm:text-[56px] lg:text-[64px] font-black leading-[0.98] tracking-[-0.04em] text-ink">
+            You could be <span class="text-[#78a100]">Mzanzi’s</span> next millionaire.
+          </h1>
+
+          <p class="mt-5 text-base sm:text-lg text-muted max-w-xl leading-relaxed">
+            A fast, transparent December counter-race built for South Africa. Entry is <strong class="text-ink">R21.00</strong> (which includes a <strong class="text-ink">R7.00 joining fee</strong>). Prizes depend on the number of paid players.
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-3">
+            <button type="button" data-open="signup"
+              class="px-6 py-3.5 rounded-2xl bg-lime hover:bg-limeDark text-ink font-black text-sm sm:text-base shadow-sm transition btn-press">
+              Create account
+            </button>
+            <button type="button" data-open="signin"
+              class="px-6 py-3.5 rounded-2xl bg-ink hover:opacity-90 text-white font-bold text-sm sm:text-base shadow-sm transition btn-press">
+              Sign in
+            </button>
+          </div>
+
+          <p class="mt-4 text-xs text-muted max-w-lg">
+            18+ South African residents only. Interactive preview uses demo data. Real-money participation requires legal and operational approval, published official rules, and verified payments.
+          </p>
+        </div>
+
+        <!-- VISUAL PHONE WALLET PREVIEW CARD (Inspired by Lime Fintech Mockup) -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="w-full max-w-[390px] bg-white border border-line rounded-[34px] p-5 shadow-soft">
+            <!-- Mock Phone Status -->
+            <div class="flex items-center justify-between text-xs font-bold text-ink mb-4 px-1">
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-ink text-lime flex items-center justify-center font-black text-xs" id="previewAvatar">A</span>
+                <div>
+                  <span class="block text-[10px] text-muted font-medium leading-none" id="previewGreeting">Good Morning</span>
+                  <span class="block text-xs font-extrabold leading-tight" id="previewName">Guest Player</span>
+                </div>
+              </div>
+              <button type="button" data-nav="inbox" class="w-8 h-8 rounded-full bg-paper border border-line flex items-center justify-center relative hover:bg-[#eaf3c8] transition" aria-label="Notifications">
+                <svg class="w-4 h-4 text-ink" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                <span id="previewBellDot" class="hidden w-2 h-2 rounded-full bg-[#e11d48] absolute top-1 right-1"></span>
+              </button>
+            </div>
+
+            <!-- Bright Lime Balance Card -->
+            <div class="bg-lime rounded-[24px] p-5 text-ink relative overflow-hidden">
+              <div class="flex items-center justify-between text-xs font-bold opacity-85">
+                <span>Total Balance</span>
+                <span class="bg-white/60 px-2 py-0.5 rounded-full text-[10px] font-extrabold">ZAR ▾</span>
+              </div>
+              <div id="previewBalance" class="mt-2 text-[34px] font-black tracking-tight leading-none">R0.00</div>
+              <div class="mt-4 flex items-center justify-between text-[11px] font-bold opacity-80">
+                <span>Account: **** 2027</span>
+                <span id="previewEntryBadge" class="bg-ink text-lime px-2 py-0.5 rounded-full text-[10px]">Not Entered</span>
+              </div>
+            </div>
+
+            <!-- Pill Action Buttons -->
+            <div class="grid grid-cols-3 gap-2 mt-4">
+              <button type="button" data-open="deposit" class="flex items-center justify-center gap-1 py-2.5 px-2 rounded-full bg-ink text-white text-[11px] font-extrabold hover:opacity-90 transition btn-press">
+                <span class="text-lime text-sm leading-none">+</span> Deposit
+              </button>
+              <button type="button" data-open="withdraw" class="flex items-center justify-center gap-1 py-2.5 px-2 rounded-full bg-ink text-white text-[11px] font-extrabold hover:opacity-90 transition btn-press">
+                <span>↗</span> Withdraw
+              </button>
+              <button type="button" data-open="transactions" class="flex items-center justify-center gap-1 py-2.5 px-2 rounded-full bg-ink text-white text-[11px] font-extrabold hover:opacity-90 transition btn-press">
+                <span>▤</span> More
+              </button>
+            </div>
+
+            <!-- Dark Promo Card -->
+            <button type="button" data-open="deposit" class="mt-4 w-full text-left bg-ink text-white rounded-2xl p-4 flex items-center justify-between hover:opacity-95 transition btn-press">
+              <div>
+                <div class="text-sm font-black text-lime">Entry: R21.00 Only</div>
+                <div class="text-[11px] text-[#cfe0ae]">Includes R7.00 joining fee</div>
+              </div>
+              <span class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-lime font-bold">›</span>
+            </button>
+
+            <!-- Recent Activity -->
+            <div class="mt-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold text-ink">Recent activity</span>
+                <button type="button" data-open="transactions" class="text-[11px] font-bold text-[#678c00] hover:underline">See All</button>
+              </div>
+              <div id="previewRecent" class="space-y-2">
+                <div class="flex items-center justify-between p-2.5 rounded-2xl bg-paper border border-line/70">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-full bg-ink text-lime flex items-center justify-center text-xs font-black">✿</span>
+                    <div>
+                      <div class="text-xs font-extrabold">December Wallet</div>
+                      <div class="text-[10px] text-muted">Ready for launch</div>
+                    </div>
+                  </div>
+                  <span class="text-xs font-black text-ink">R0.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS STRIP -->
+      <section class="grid grid-cols-3 gap-2.5 sm:gap-4 mt-8">
+        <div class="bg-white border border-line rounded-2xl p-3.5 sm:p-5">
+          <strong class="block text-base sm:text-2xl font-black tracking-tight text-ink">2,500,000+</strong>
+          <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-muted">Target Players</span>
+        </div>
+        <div class="bg-white border border-line rounded-2xl p-3.5 sm:p-5">
+          <strong class="block text-base sm:text-2xl font-black tracking-tight text-ink">5,000,000</strong>
+          <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-muted">Max Players</span>
+        </div>
+        <div class="bg-white border border-line rounded-2xl p-3.5 sm:p-5">
+          <strong class="block text-base sm:text-2xl font-black tracking-tight text-ink">R1,000,000*</strong>
+          <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wide text-muted">Top 35 Win Each</span>
+        </div>
+      </section>
+
+      <!-- DEMO GAME & LIVE RACE SECTION -->
+      <section class="mt-10">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block bg-[#eaf3c8] text-[#425c08] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em]">The December Race</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-black tracking-tight text-ink">One day. One counter. One big opportunity.</h2>
+          </div>
+          <span class="text-xs font-extrabold text-[#5d7d00]">“December Wallet, making millionaires!”</span>
+        </div>
+
+        <div class="bg-ink text-white rounded-[28px] p-5 sm:p-8 relative overflow-hidden game-ring shadow-soft">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10 items-center">
+
+            <!-- Interactive Demo Counter -->
+            <div class="lg:col-span-7">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 bg-lime/15 text-lime border border-lime/30 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider">
+                  Demonstration Only — Does not affect real scores
+                </span>
+                <button id="muteToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-[#dce8c3] transition">
+                  <span id="muteIcon">🔊</span>
+                  <span id="muteLabel">Sound On</span>
+                </button>
+              </div>
+
+              <h3 class="mt-4 text-xl sm:text-2xl font-black leading-snug">Practice the counter. Reach <span class="text-lime">10</span> to test the win!</h3>
+              <p class="mt-1 text-xs text-[#c7d4b2]">Only <strong class="text-lime">+</strong> is enabled. All four operator buttons shuffle positions after every single tap.</p>
+
+              <!-- Counter Display -->
+              <div class="mt-5 flex items-baseline gap-4">
+                <div id="demoCount" class="text-6xl sm:text-7xl font-black tracking-tighter text-lime tabular-nums leading-none">000</div>
+                <div class="text-xs font-bold text-[#c7d4b2]">/ 010<br>Demo taps</div>
+              </div>
+
+              <!-- Shuffling Operator Buttons -->
+              <div id="operatorGrid" class="mt-6 grid grid-cols-4 gap-2.5 sm:gap-3 max-w-md">
+                <!-- Populated & shuffled by JS -->
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button id="demoResetBtn" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold text-white transition btn-press">
+                  ↺ Reset Demo
+                </button>
+                <span id="demoStatusText" class="text-xs text-[#c7d4b2]">Tap the bright lime <strong class="text-lime">+</strong> button to count.</span>
+              </div>
+            </div>
+
+            <!-- Live Game Info & Countdown Card -->
+            <div class="lg:col-span-5 bg-white/10 border border-white/15 backdrop-blur-sm rounded-3xl p-5 sm:p-6">
+              <div class="flex items-center justify-between text-xs font-bold text-[#cfe0ae]">
+                <span>LIVE PAID PLAYERS</span>
+                <span class="bg-lime/20 text-lime px-2 py-0.5 rounded-full text-[10px]">DEMO DATA</span>
+              </div>
+              <div class="mt-1 flex items-baseline gap-2">
+                <span id="livePlayersCount" class="text-2xl sm:text-3xl font-black text-white tabular-nums">142,890</span>
+                <span class="text-xs text-[#c7d4b2]">/ 2,500,000 target</span>
+              </div>
+              <div class="mt-2.5 h-2.5 rounded-full bg-white/15 overflow-hidden">
+                <div id="livePlayersBar" class="h-full bg-lime rounded-full transition-all duration-500" style="width: 5.7%"></div>
+              </div>
+
+              <div class="mt-5 pt-5 border-t border-white/15">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#cfe0ae]">Countdown to race start</span>
+                <div id="countdownTimer" class="mt-1 text-2xl sm:text-3xl font-black text-lime tabular-nums tracking-tight">Loading...</div>
+                <div class="mt-3 space-y-1 text-xs text-[#dce8c3]">
+                  <p><strong>Opens:</strong> 1 December 2027 · 00:01 SAST</p>
+                  <p><strong>Closes:</strong> 1 December 2027 · 23:59 SAST</p>
+                  <p><strong>Winners announced:</strong> 2 December 2027</p>
+                </div>
+              </div>
+
+              <button type="button" data-open="signup" class="mt-5 w-full py-3 rounded-2xl bg-lime hover:bg-limeDark text-ink font-black text-sm transition btn-press">
+                Get ready — Create account
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section class="mt-10">
+        <div class="mb-4">
+          <span class="inline-block bg-[#eaf3c8] text-[#425c08] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em]">How It Works</span>
+          <h2 class="mt-2 text-2xl font-black tracking-tight text-ink">Simple steps. Clear rules.</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white border border-line rounded-2xl p-5">
+            <span class="inline-block w-8 h-8 rounded-xl bg-lime text-ink font-black text-sm flex items-center justify-center mb-3">01</span>
+            <h3 class="font-black text-lg text-ink">Join & Verify</h3>
+            <p class="mt-1 text-sm text-muted">Create an account (18+ SA ID required), deposit R21.00 when deposits are open, and upload proof of payment.</p>
+          </div>
+          <div class="bg-white border border-line rounded-2xl p-5">
+            <span class="inline-block w-8 h-8 rounded-xl bg-ink text-lime font-black text-sm flex items-center justify-center mb-3">02</span>
+            <h3 class="font-black text-lg text-ink">Tap & Compete</h3>
+            <p class="mt-1 text-sm text-muted">During the 1 December 2027 race window, tap the enabled <strong>+</strong> button as buttons shuffle after every tap.</p>
+          </div>
+          <div class="bg-white border border-line rounded-2xl p-5">
+            <span class="inline-block w-8 h-8 rounded-xl bg-[#eaf3c8] text-ink font-black text-sm flex items-center justify-center mb-3">03</span>
+            <h3 class="font-black text-lg text-ink">Results & Payout</h3>
+            <p class="mt-1 text-sm text-muted">Top players are ranked by verified server count (ties broken by first to reach count) and announced 2 December.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRIZE POOL ILLUSTRATION -->
+      <section class="mt-10 bg-white border border-line rounded-3xl p-6">
+        <span class="inline-block bg-[#eaf3c8] text-[#425c08] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em]">Prize Pool Illustration</span>
+        <h2 class="mt-2 text-xl sm:text-2xl font-black text-ink">Up to 35 top players · estimated R1,000,000 each*</h2>
+        <p class="mt-2 text-sm text-muted leading-relaxed">
+          *Illustrative target based on reaching 2,500,000 paid players. Actual prizes depend on the number of verified paid players, published official rules, applicable deductions, and regulatory approval. The R21.00 entry includes a R7.00 joining fee.
+        </p>
+      </section>
+    </main>
+
+    <!-- ===================== WINNERS PAGE ===================== -->
+    <section id="page-winners" class="hidden pt-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-block bg-[#eaf3c8] text-[#425c08] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em]">2 December 2027 Results</span>
+          <h2 class="mt-2 text-3xl font-black tracking-tight text-ink">Winners Leaderboard</h2>
+          <p class="text-sm text-muted mt-1">Results are displayed using <strong>usernames only</strong> to protect player privacy.</p>
+        </div>
+        <div class="inline-flex bg-white border border-line p-1 rounded-full shadow-sm self-start">
+          <button id="winnersEmptyBtn" type="button" class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-ink text-lime transition">Empty State</button>
+          <button id="winnersPreviewBtn" type="button" class="px-4 py-1.5 rounded-full text-xs font-extrabold text-muted hover:text-ink transition">Preview Layout</button>
+        </div>
+      </div>
+
+      <div id="winnersEmptyView" class="bg-white border border-line rounded-3xl p-8 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-paper border border-line flex items-center justify-center text-3xl">🏆</div>
+        <h3 class="mt-4 text-xl font-black text-ink">Results scheduled for 2 December 2027</h3>
+        <p class="mt-2 text-sm text-muted max-w-md mx-auto">The race has not yet opened. Once taps are verified and anti-cheat checks conclude, the top 35 winners (usernames only) will appear here.</p>
+        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md mx-auto text-left text-sm">
+          <div class="p-3.5 rounded-2xl bg-paper border border-line"><span class="block text-[11px] font-bold text-muted">Race Status</span><strong>Not yet open</strong></div>
+          <div class="p-3.5 rounded-2xl bg-paper border border-line"><span class="block text-[11px] font-bold text-muted">Announcement</span><strong>2 December 2027</strong></div>
+        </div>
+      </div>
+
+      <div id="winnersPreviewView" class="hidden space-y-3">
+        <div class="bg-[#eaf3c8] text-[#425c08] text-xs font-bold px-4 py-2.5 rounded-2xl">
+          Preview data only — illustrative example of how final usernames-only rankings will look.
+        </div>
+        <div id="winnersList" class="bg-white border border-line rounded-3xl divide-y divide-line overflow-hidden"></div>
+      </div>
+    </section>
+
+    <!-- ===================== INBOX PAGE ===================== -->
+    <section id="page-inbox" class="hidden pt-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <span class="inline-block bg-[#eaf3c8] text-[#425c08] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em]">Messages</span>
+          <h2 class="mt-2 text-3xl font-black tracking-tight text-ink">Inbox</h2>
+        </div>
+        <button id="markAllReadBtn" type="button" class="px-4 py-2 rounded-xl bg-white border border-line text-xs font-extrabold text-ink hover:bg-paper transition">
+          Mark all as read
+        </button>
+      </div>
+      <div id="inboxList" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================== PROFILE PAGE ===================== -->
+    <section id="page-profile" class="hidden pt-8">
+      <span class="inline-block bg-[#eaf3c8] text-[#425c08] px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.14em]">Account</span>
+      <h2 class="mt-2 text-3xl font-black tracking-tight text-ink mb-6">Profile</h2>
+      <div id="profileContainer"></div>
+    </section>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="mt-16 pt-8 border-t border-line text-center">
+      <div class="flex items-center justify-center gap-2.5 mb-2">
+        <span class="w-8 h-8 rounded-lg bg-ink flex items-center justify-center">
+          <svg viewBox="0 0 100 100" class="w-5 h-5" aria-hidden="true">
+            <g fill="#B9E619" transform="translate(50 50)">
+              <ellipse cy="-21" rx="11.5" ry="20"/>
+              <ellipse cy="-21" rx="11.5" ry="20" transform="rotate(72)"/>
+              <ellipse cy="-21" rx="11.5" ry="20" transform="rotate(144)"/>
+              <ellipse cy="-21" rx="11.5" ry="20" transform="rotate(216)"/>
+              <ellipse cy="-21" rx="11.5" ry="20" transform="rotate(288)"/>
+              <circle r="7.5" fill="#1A2E05"/>
+            </g>
+          </svg>
+        </span>
+        <div class="text-left leading-tight">
+          <div class="text-base font-black text-ink">Arcknowledge</div>
+          <div class="text-[9px] font-bold uppercase tracking-[0.18em] text-muted">December Wallet</div>
+        </div>
+      </div>
+
+      <p class="text-xs text-muted mt-2">© 2027 Arcknowledge. Built for Mzansi, with clear rules and responsible participation.</p>
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs font-semibold text-muted">
+        <button type="button" data-legal="privacy" class="hover:text-ink transition">Privacy Policy (POPIA)</button>
+        <span>·</span>
+        <button type="button" data-legal="terms" class="hover:text-ink transition">Terms of Use</button>
+        <span>·</span>
+        <button type="button" data-legal="conditions" class="hover:text-ink transition">Terms &amp; Conditions</button>
+      </div>
+
+      <!-- Grey, non-underlined Admin Login Trigger -->
+      <div class="mt-4">
+        <button id="adminFooterBtn" type="button" class="text-xs text-[#8a9380] no-underline hover:text-[#6f7866] transition focus:outline-none">
+          No hassle Mzanzi!
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- FLOATING BOTTOM PILL NAVIGATION -->
+  <nav aria-label="Primary Navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-ink p-1.5 rounded-full shadow-pill flex items-center gap-1 w-[calc(100%-28px)] max-w-[420px]">
+    <button type="button" data-nav="home" class="nav-pill flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-extrabold bg-lime text-ink transition">
+      <span>⌂</span><span class="hidden sm:inline">Home</span><span class="sm:hidden">Home</span>
+    </button>
+    <button type="button" data-nav="winners" class="nav-pill flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-extrabold text-[#dce8c3] hover:text-white transition">
+      <span>★</span><span>Winners</span>
+    </button>
+    <button type="button" data-nav="inbox" class="nav-pill flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-extrabold text-[#dce8c3] hover:text-white transition relative">
+      <span>✉</span><span>Inbox</span>
+      <span id="navUnreadBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-[#e11d48] text-white text-[10px] font-black flex items-center justify-center absolute -top-0.5 right-1">0</span>
+    </button>
+    <button type="button" data-nav="profile" class="nav-pill flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-extrabold text-[#dce8c3] hover:text-white transition">
+      <span>◉</span><span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- REUSABLE MODAL -->
+  <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-[#0d1904]/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modalDialog" class="bg-white rounded-[26px] w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-soft relative border border-line">
+      <button id="modalCloseBtn" type="button" aria-label="Close modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-paper hover:bg-line text-ink font-black flex items-center justify-center transition">×</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN DEMO WINNER OVERLAY -->
+  <div id="winnerOverlay" class="hidden fixed inset-0 z-[80] bg-[#102000]/95 flex flex-col items-center justify-center text-center p-6 text-white">
+    <div class="text-4xl tracking-[10px] text-lime mb-3">✦ ✧ ✦ ✧ ✦</div>
+    <h1 class="text-6xl sm:text-8xl font-black tracking-tight text-lime">YOU WON!</h1>
+    <p class="mt-4 text-xl font-bold text-white">Demo complete — you reached 10 taps.</p>
+    <p class="mt-2 text-sm text-[#c7d4b2] max-w-sm">This is only a demonstration, not a cash prize. This screen closes automatically in <span id="winnerTimer" class="text-lime font-black">10</span>s.</p>
+    <button id="closeWinnerBtn" type="button" class="mt-7 px-6 py-3 rounded-2xl bg-lime text-ink font-black text-sm hover:bg-limeDark transition">Close now</button>
+  </div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // STATE & PERSISTENCE (Demo / In-Memory + localStorage)
+      // ============================================================
+      const STORAGE_KEY = 'arcknowledge_december_wallet_v1';
+      const SA_BANKS = [
+        'ABSA', 'African Bank', 'Bank Zero', 'Capitec', 'Discovery Bank',
+        'FNB', 'Investec', 'Nedbank', 'Standard Bank', 'TymeBank', 'Other'
+      ];
+
+      const defaultState = {
+        depositsOpen: false, // Off by default as requested
+        currentUser: null,
+        users: [
+          {
+            id: 'u_demo_1',
+            full_name: 'Thabo Mokoena',
+            username: 'thabo_m',
+            email: 'thabo@example.co.za',
+            id_number_masked: '920415****083',
+            wallet_balance: 0,
+            entry_status: 'paid',
+            status: 'active',
+            flagged: false,
+            demo_score: 4820
+          },
+          {
+            id: 'u_demo_2',
+            full_name: 'Lerato Dlamini',
+            username: 'lerato_d',
+            email: 'lerato@example.co.za',
+            id_number_masked: '951102****081',
+            wallet_balance: 0,
+            entry_status: 'paid',
+            status: 'active',
+            flagged: true,
+            demo_score: 9120
+          }
+        ],
+        transactions: [],
+        messages: [
+          {
+            id: 'm_sys_1',
+            to: 'all',
+            title: 'Welcome to December Wallet',
+            body: 'Practice with the Demo Counter on the home page! Entries open for R21.00 once legal approvals are complete.',
+            date: '26 Dec 2026, 06:55',
+            read: false
+          }
+        ],
+        withdrawals: [],
+        auditLog: [
+          { id: 'a1', time: '26 Dec 2026, 06:55', action: 'System initialized in Demo Preview mode. Deposits toggle set to OFF.' }
+        ],
+        paidPlayersCount: 142890,
+        joiningFeeEarnings: 142890 * 7
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          return Object.assign(structuredClone(defaultState), JSON.parse(raw));
+        } catch {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      // Helpers
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => document.querySelectorAll(s);
+      const fmtZAR = (n) => 'R' + Number(n || 0).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const nowStr = () => new Date().toLocaleString('en-ZA', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+      // Toast Notification (Never use alert/confirm)
+      function toast(msg, type = 'success') {
+        const root = $('#toastRoot');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-[#b91c1c] text-white'
+          : type === 'info'
+          ? 'bg-ink text-lime'
+          : 'bg-ink text-white border border-lime/40';
+        el.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-soft text-xs sm:text-sm font-bold text-center max-w-full ${colors}`;
+        el.textContent = msg;
+        root.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      // Clipboard copy compatible with iFrames
+      function copyText(text, label = 'Copied') {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast(`${label} copied to clipboard`);
+        } catch {
+          toast('Could not copy automatically', 'error');
+        }
+        ta.remove();
+      }
+
+      // Modal Helpers
+      function openModal(html, wide = false) {
+        $('#modalBody').innerHTML = html;
+        $('#modalDialog').className = `bg-white rounded-[26px] w-full ${wide ? 'max-w-3xl' : 'max-w-lg'} max-h-[90vh] overflow-y-auto p-6 shadow-soft relative border border-line`;
+        $('#modalOverlay').classList.remove('hidden');
+      }
+      function closeModal() {
+        $('#modalOverlay').classList.add('hidden');
+      }
+      $('#modalCloseBtn').addEventListener('click', closeModal);
+      $('#modalOverlay').addEventListener('click', (e) => {
+        if (e.target === $('#modalOverlay')) closeModal();
+      });
+
+      // SA ID Luhn & 18+ Validation
+      function validateSAID(id) {
+        if (!/^\d{13}$/.test(id)) return { valid: false, reason: 'ID number must be exactly 13 digits.' };
+        const yy = parseInt(id.slice(0, 2), 10);
+        const mm = parseInt(id.slice(2, 4), 10);
+        const dd = parseInt(id.slice(4, 6), 10);
+        if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return { valid: false, reason: 'Invalid birth date in ID number.' };
+        const now = new Date();
+        const curYY = now.getFullYear() % 100;
+        const year = (yy <= curYY ? 2000 : 1900) + yy;
+        const dob = new Date(year, mm - 1, dd);
+        if (dob.getMonth() !== mm - 1 || dob.getDate() !== dd) return { valid: false, reason: 'Invalid calendar date in ID number.' };
+        let age = now.getFullYear() - year;
+        const mDiff = now.getMonth() - (mm - 1);
+        if (mDiff < 0 || (mDiff === 0 && now.getDate() < dd)) age--;
+        if (age < 18) return { valid: false, reason: 'You must be 18 years or older to register.' };
+        // Luhn check
+        const digits = id.split('').map(Number);
+        let sum = 0;
+        for (let i = 0; i < 12; i++) {
+          let d = digits[i];
+          if (i % 2 === 1) { d *= 2; if (d > 9) d -= 9; }
+          sum += d;
+        }
+        const check = (10 - (sum % 10)) % 10;
+        if (check !== digits[12]) return { valid: false, reason: 'Invalid South African ID checksum (Luhn check failed).' };
+        return { valid: true };
+      }
+
+      // ============================================================
+      // AUDIO (Web Audio API tap click sound)
+      // ============================================================
+      let isMuted = false;
+      let audioCtx = null;
+      function playTapSound(isWin = false) {
+        if (isMuted) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = isWin ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(isWin ? 520 : 420, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(isWin ? 880 : 620, audioCtx.currentTime + (isWin ? 0.25 : 0.06));
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (isWin ? 0.35 : 0.09));
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + (isWin ? 0.36 : 0.1));
+        } catch {}
+      }
+
+      $('#muteToggleBtn').addEventListener('click', () => {
+        isMuted = !isMuted;
+        $('#muteIcon').textContent = isMuted ? '🔇' : '🔊';
+        $('#muteLabel').textContent = isMuted ? 'Muted' : 'Sound On';
+      });
+
+      // ============================================================
+      // CONFETTI CANVAS
+      // ============================================================
+      const confettiCanvas = $('#confettiCanvas');
+      const ctx = confettiCanvas.getContext('2d');
+      let confettiPieces = [];
+      let confettiAnimId = null;
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ['#B9E619', '#1A2E05', '#ffffff', '#84cc16', '#facc15', '#d9f99d'];
+        confettiPieces = Array.from({ length: 140 }, () => ({
+          x: Math.random() * confettiCanvas.width,
+          y: -20 - Math.random() * 200,
+          r: 4 + Math.random() * 6,
+          d: Math.random() * 140,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          tilt: Math.random() * 10 - 5,
+          tiltAngle: 0,
+          tiltInc: Math.random() * 0.08 + 0.04,
+          vy: 2.5 + Math.random() * 3.5,
+          vx: (Math.random() - 0.5) * 2.5
+        }));
+        if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        let active = 0;
+        for (const p of confettiPieces) {
+          p.tiltAngle += p.tiltInc;
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(p.tiltAngle);
+          if (p.y < confettiCanvas.height + 30) active++;
+          ctx.save();
+          ctx.fillStyle = p.color;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.tiltAngle);
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        }
+        if (active > 0) confettiAnimId = requestAnimationFrame(animateConfetti);
+        else ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+
+      // ============================================================
+      // DEMO COUNTER GAME (Shuffle all 4 buttons every tap!)
+      // ============================================================
+      let demoCount = 0;
+      let winnerCountdownInterval = null;
+      let operators = [
+        { sym: '+', enabled: true },
+        { sym: '−', enabled: false },
+        { sym: '÷', enabled: false },
+        { sym: '×', enabled: false }
+      ];
+
+      function shuffleOperators() {
+        for (let i = operators.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [operators[i], operators[j]] = [operators[j], operators[i]];
+        }
+      }
+
+      function renderOperators() {
+        const grid = $('#operatorGrid');
+        grid.innerHTML = '';
+        operators.forEach((op) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = op.sym;
+          btn.disabled = !op.enabled || demoCount >= 10;
+          btn.className = op.enabled && demoCount < 10
+            ? 'shuffle-anim py-3.5 rounded-2xl bg-lime hover:bg-limeDark text-ink text-2xl font-black shadow-sm btn-press focus:outline-none focus:ring-2 focus:ring-white'
+            : 'shuffle-anim py-3.5 rounded-2xl bg-[#2a420b] text-[#7f9660] text-2xl font-black cursor-not-allowed opacity-70';
+          if (op.enabled) {
+            btn.setAttribute('aria-label', 'Add one');
+            btn.addEventListener('click', handleDemoTap);
+          } else {
+            btn.setAttribute('aria-label', `${op.sym} disabled`);
+          }
+          grid.appendChild(btn);
+        });
+      }
+
+      function handleDemoTap() {
+        if (demoCount >= 10) return;
+        demoCount++;
+        $('#demoCount').textContent = String(demoCount).padStart(3, '0');
+        if (demoCount === 10) {
+          playTapSound(true);
+          renderOperators();
+          $('#demoStatusText').textContent = 'Demo complete! Reset to practice again.';
+          launchConfetti();
+          showWinnerOverlay();
+        } else {
+          playTapSound(false);
+          shuffleOperators();
+          renderOperators();
+          $('#demoStatusText').textContent = `${10 - demoCount} tap${10 - demoCount === 1 ? '' : 's'} remaining — buttons shuffled!`;
+        }
+      }
+
+      function showWinnerOverlay() {
+        const ov = $('#winnerOverlay');
+        ov.classList.remove('hidden');
+        let sec = 10;
+        $('#winnerTimer').textContent = sec;
+        clearInterval(winnerCountdownInterval);
+        winnerCountdownInterval = setInterval(() => {
+          sec--;
+          $('#winnerTimer').textContent = sec;
+          if (sec <= 0) hideWinnerOverlay();
+        }, 1000);
+      }
+
+      function hideWinnerOverlay() {
+        $('#winnerOverlay').classList.add('hidden');
+        clearInterval(winnerCountdownInterval);
+      }
+      $('#closeWinnerBtn').addEventListener('click', hideWinnerOverlay);
+
+      $('#demoResetBtn').addEventListener('click', () => {
+        demoCount = 0;
+        $('#demoCount').textContent = '000';
+        $('#demoStatusText').innerHTML = 'Tap the bright lime <strong class="text-lime">+</strong> button to count.';
+        shuffleOperators();
+        renderOperators();
+      });
+
+      renderOperators();
+
+      // ============================================================
+      // COUNTDOWN TIMER (to 1 December 2027, 00:01 SAST)
+      // ============================================================
+      const raceStart = new Date('2027-12-01T00:01:00+02:00').getTime();
+      const raceEnd = new Date('2027-12-01T23:59:00+02:00').getTime();
+      function updateCountdown() {
+        const now = Date.now();
+        if (now > raceEnd) {
+          $('#countdownTimer').textContent = 'Race completed';
+          return;
+        }
+        if (now >= raceStart) {
+          $('#countdownTimer').textContent = 'Race window OPEN!';
+          return;
+        }
+        const diff = Math.max(0, raceStart - now);
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        $('#countdownTimer').textContent = `${d}d ${String(h).padStart(2,'0')}h ${String(m).padStart(2,'0')}m ${String(s).padStart(2,'0')}s`;
+      }
+      setInterval(updateCountdown, 1000);
+      updateCountdown();
+
+      // ============================================================
+      // UI SYNC
+      // ============================================================
+      function getUserMessages() {
+        const email = state.currentUser?.email;
+        return state.messages.filter(m => m.to === 'all' || (email && m.to === email));
+      }
+
+      function syncUI() {
+        const u = state.currentUser;
+        const bal = u ? u.wallet_balance : 0;
+        $('#walletAmount').textContent = fmtZAR(bal);
+        $('#previewBalance').textContent = fmtZAR(bal);
+
+        const initial = u ? (u.full_name || u.username || 'U')[0].toUpperCase() : 'A';
+        $('#accountBtn').textContent = initial;
+        $('#previewAvatar').textContent = initial;
+        $('#previewName').textContent = u ? (u.username || u.full_name) : 'Guest Player';
+        $('#previewGreeting').textContent = u ? 'Welcome back' : 'Good Morning';
+
+        const entryBadge = $('#previewEntryBadge');
+        if (u?.entry_status === 'paid') {
+          entryBadge.textContent = 'Paid Entry ✓';
+          entryBadge.className = 'bg-ink text-lime px-2 py-0.5 rounded-full text-[10px] font-extrabold';
+        } else if (u?.entry_status === 'pending') {
+          entryBadge.textContent = 'Pending Approval';
+          entryBadge.className = 'bg-white/80 text-ink px-2 py-0.5 rounded-full text-[10px] font-extrabold';
+        } else {
+          entryBadge.textContent = 'Not Entered';
+          entryBadge.className = 'bg-ink/20 text-ink px-2 py-0.5 rounded-full text-[10px] font-extrabold';
+        }
+
+        // Unread badge
+        const unread = getUserMessages().filter(m => !m.read).length;
+        const navBadge = $('#navUnreadBadge');
+        const bellDot = $('#previewBellDot');
+        if (unread > 0) {
+          navBadge.textContent = unread;
+          navBadge.classList.remove('hidden');
+          bellDot.classList.remove('hidden');
+        } else {
+          navBadge.classList.add('hidden');
+          bellDot.classList.add('hidden');
+        }
+
+        // Live players count
+        $('#livePlayersCount').textContent = state.paidPlayersCount.toLocaleString('en-ZA');
+        $('#livePlayersBar').style.width = `${Math.min(100, (state.paidPlayersCount / 2500000) * 100).toFixed(1)}%`;
+
+        // Preview recent activity
+        const recentBox = $('#previewRecent');
+        const userTx = u ? state.transactions.filter(t => t.userEmail === u.email).slice(0, 2) : [];
+        if (userTx.length === 0) {
+          recentBox.innerHTML = `
+            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-paper border border-line/70">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-ink text-lime flex items-center justify-center text-xs font-black">✿</span>
+                <div>
+                  <div class="text-xs font-extrabold">December Wallet</div>
+                  <div class="text-[10px] text-muted">${u ? 'No transactions yet' : 'Ready for launch'}</div>
+                </div>
+              </div>
+              <span class="text-xs font-black text-ink">${fmtZAR(0)}</span>
+            </div>`;
+        } else {
+          recentBox.innerHTML = userTx.map(t => `
+            <div class="flex items-center justify-between p-2.5 rounded-2xl bg-paper border border-line/70">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-ink text-lime flex items-center justify-center text-xs font-black">${t.type === 'deposit' ? '+' : '↗'}</span>
+                <div>
+                  <div class="text-xs font-extrabold capitalize">${t.label}</div>
+                  <div class="text-[10px] text-muted">${t.status}</div>
+                </div>
+              </div>
+              <span class="text-xs font-black ${t.amount >= 0 ? 'text-[#5b7e00]' : 'text-ink'}">${t.amount >= 0 ? '+' : ''}${fmtZAR(t.amount)}</span>
+            </div>`).join('');
+        }
+
+        renderInbox();
+        renderProfile();
+      }
+
+      // ============================================================
+      // NAVIGATION
+      // ============================================================
+      function switchPage(page) {
+        ['home', 'winners', 'inbox', 'profile'].forEach(p => {
+          $(`#page-${p}`).classList.toggle('hidden', p !== page);
+        });
+        $$('.nav-pill').forEach(btn => {
+          const active = btn.dataset.nav === page;
+          btn.className = active
+            ? 'nav-pill flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-extrabold bg-lime text-ink transition relative'
+            : 'nav-pill flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full text-xs font-extrabold text-[#dce8c3] hover:text-white transition relative';
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (page === 'profile') renderProfile();
+        if (page === 'inbox') renderInbox();
+      }
+
+      $$('[data-nav]').forEach(el => {
+        el.addEventListener('click', () => switchPage(el.dataset.nav));
+      });
+
+      // Wallet Dropdown toggle
+      $('#walletBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const menu = $('#walletMenu');
+        const open = !menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', open);
+        $('#walletBtn').setAttribute('aria-expanded', String(!open));
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#walletMenu') && !e.target.closest('#walletBtn')) {
+          $('#walletMenu').classList.add('hidden');
+          $('#walletBtn').setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Winners View Toggle
+      $('#winnersEmptyBtn').addEventListener('click', () => {
+        $('#winnersEmptyView').classList.remove('hidden');
+        $('#winnersPreviewView').classList.add('hidden');
+        $('#winnersEmptyBtn').className = 'px-4 py-1.5 rounded-full text-xs font-extrabold bg-ink text-lime transition';
+        $('#winnersPreviewBtn').className = 'px-4 py-1.5 rounded-full text-xs font-extrabold text-muted hover:text-ink transition';
+      });
+      $('#winnersPreviewBtn').addEventListener('click', () => {
+        $('#winnersEmptyView').classList.add('hidden');
+        $('#winnersPreviewView').classList.remove('hidden');
+        $('#winnersPreviewBtn').className = 'px-4 py-1.5 rounded-full text-xs font-extrabold bg-ink text-lime transition';
+        $('#winnersEmptyBtn').className = 'px-4 py-1.5 rounded-full text-xs font-extrabold text-muted hover:text-ink transition';
+        const sample = [
+          { rank: 1, user: 'mzansi_flash', count: '14,892' },
+          { rank: 2, user: 'kasi_tapper99', count: '14,810' },
+          { rank: 3, user: 'limpopo_king', count: '14,744' },
+          { rank: 4, user: 'soweto_spark', count: '14,690' },
+          { rank: 5, user: 'cape_breeze', count: '14,612' }
+        ];
+        $('#winnersList').innerHTML = sample.map(w => `
+          <div class="flex items-center justify-between px-5 py-3.5 hover:bg-paper/60 transition">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full ${w.rank <= 3 ? 'bg-lime text-ink' : 'bg-paper text-ink'} font-black text-xs flex items-center justify-center">#${w.rank}</span>
+              <span class="font-extrabold text-sm text-ink">@${w.user}</span>
+            </div>
+            <span class="text-xs font-black text-[#5c7e00] tabular-nums">${w.count} taps</span>
+          </div>`).join('');
+      });
+
+      // Inbox Render
+      function renderInbox() {
+        const list = $('#inboxList');
+        const msgs = getUserMessages();
+        if (msgs.length === 0) {
+          list.innerHTML = `<div class="bg-white border border-line rounded-3xl p-8 text-center text-sm text-muted">No messages yet.</div>`;
+          return;
+        }
+        list.innerHTML = msgs.map(m => `
+          <button type="button" data-msg-id="${m.id}" class="w-full text-left bg-white border ${m.read ? 'border-line' : 'border-lime ring-2 ring-lime/30'} rounded-2xl p-4 sm:p-5 hover:shadow-sm transition flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                ${!m.read ? '<span class="w-2.5 h-2.5 rounded-full bg-[#e11d48]"></span>' : ''}
+                <span class="font-black text-sm text-ink">${m.title}</span>
+              </div>
+              <p class="mt-1 text-xs sm:text-sm text-muted leading-relaxed">${m.body}</p>
+              <span class="block mt-2 text-[10px] font-bold text-muted/80">${m.date}</span>
+            </div>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${m.read ? 'bg-paper text-muted' : 'bg-lime text-ink'} shrink-0">${m.read ? 'Read' : 'New'}</span>
+          </button>`).join('');
+        list.querySelectorAll('[data-msg-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = state.messages.find(x => x.id === btn.dataset.msgId);
+            if (target && !target.read) {
+              target.read = true;
+              saveState();
+              syncUI();
+            }
+          });
+        });
+      }
+
+      $('#markAllReadBtn').addEventListener('click', () => {
+        getUserMessages().forEach(m => m.read = true);
+        saveState();
+        syncUI();
+        toast('All messages marked as read');
+      });
+
+      // Profile Render
+      function renderProfile() {
+        const box = $('#profileContainer');
+        const u = state.currentUser;
+        if (!u) {
+          box.innerHTML = `
+            <div class="bg-white border border-line rounded-3xl p-8 text-center">
+              <div class="w-16 h-16 mx-auto rounded-full bg-paper border border-line flex items-center justify-center text-2xl font-black text-ink">A</div>
+              <h3 class="mt-4 text-xl font-black text-ink">Sign in to view your profile</h3>
+              <p class="mt-2 text-sm text-muted max-w-sm mx-auto">Create an account with your 13-digit South African ID (18+ only) to join the December Wallet preview.</p>
+              <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <button type="button" data-open="signup" class="px-5 py-2.5 rounded-2xl bg-lime text-ink font-black text-sm">Create account</button>
+                <button type="button" data-open="signin" class="px-5 py-2.5 rounded-2xl bg-ink text-white font-bold text-sm">Sign in</button>
+              </div>
+            </div>`;
+          bindOpenButtons(box);
+          return;
+        }
+        box.innerHTML = `
+          <div class="bg-white border border-line rounded-3xl p-6 space-y-4">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-full bg-ink text-lime font-black text-2xl flex items-center justify-center">${u.full_name[0].toUpperCase()}</div>
+              <div>
+                <h3 class="text-xl font-black text-ink">${u.full_name}</h3>
+                <p class="text-sm text-muted">@${u.username} · ${u.email}</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div class="p-3.5 rounded-2xl bg-paper border border-line">
+                <span class="block text-[10px] font-bold uppercase text-muted">Wallet Balance</span>
+                <strong class="text-lg font-black text-ink">${fmtZAR(u.wallet_balance)}</strong>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-paper border border-line">
+                <span class="block text-[10px] font-bold uppercase text-muted">Account Status</span>
+                <strong class="text-sm font-black capitalize ${u.status === 'active' ? 'text-[#5b7e00]' : 'text-[#b91c1c]'}">${u.status}</strong>
+              </div>
+              <div class="p-3.5 rounded-2xl bg-paper border border-line">
+                <span class="block text-[10px] font-bold uppercase text-muted">Race Entry</span>
+                <strong class="text-sm font-black capitalize">${u.entry_status}</strong>
+              </div>
+            </div>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button type="button" data-open="deposit" class="px-4 py-2.5 rounded-xl bg-lime text-ink font-black text-xs">Deposit R21.00</button>
+              <button type="button" data-open="withdraw" class="px-4 py-2.5 rounded-xl bg-paper border border-line text-ink font-bold text-xs">Withdraw</button>
+              <button id="signOutBtn" type="button" class="px-4 py-2.5 rounded-xl bg-ink text-white font-bold text-xs ml-auto">Sign out</button>
+            </div>
+          </div>`;
+        bindOpenButtons(box);
+        $('#signOutBtn').addEventListener('click', () => {
+          state.currentUser = null;
+          saveState();
+          syncUI();
+          toast('Signed out successfully');
+        });
+      }
+
+      // ============================================================
+      // MODALS: SIGN UP, SIGN IN, DEPOSIT, WITHDRAW, TRANSACTIONS
+      // ============================================================
+      function bindOpenButtons(root = document) {
+        root.querySelectorAll('[data-open]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            $('#walletMenu').classList.add('hidden');
+            const action = btn.dataset.open;
+            if (action === 'signup') openSignUp();
+            if (action === 'signin') openSignIn();
+            if (action === 'deposit') openDeposit();
+            if (action === 'withdraw') openWithdraw();
+            if (action === 'transactions') openTransactions();
+          });
+        });
+      }
+      bindOpenButtons();
+      $('#accountBtn').addEventListener('click', () => state.currentUser ? switchPage('profile') : openSignIn());
+
+      function openSignUp() {
+        openModal(`
+          <h2 class="text-2xl font-black text-ink">Create your account</h2>
+          <p class="text-xs text-muted mt-1">18+ only. South African ID number is validated with the Luhn check.</p>
+          <form id="signupForm" class="mt-5 space-y-3.5">
+            <div><label class="block text-xs font-extrabold mb-1">Full name</label><input name="full_name" required class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm focus:outline-none focus:ring-2 focus:ring-lime"></div>
+            <div><label class="block text-xs font-extrabold mb-1">Username</label><input name="username" required minlength="3" class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm focus:outline-none focus:ring-2 focus:ring-lime" placeholder="e.g. mzanzi_star"></div>
+            <div><label class="block text-xs font-extrabold mb-1">South African ID number (13 digits)</label><input name="id_number" required inputmode="numeric" maxlength="13" class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm focus:outline-none focus:ring-2 focus:ring-lime" placeholder="e.g. 9202204720082"></div>
+            <div><label class="block text-xs font-extrabold mb-1">Email</label><input name="email" type="email" required class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm focus:outline-none focus:ring-2 focus:ring-lime"></div>
+            <div><label class="block text-xs font-extrabold mb-1">Password (min 8 chars)</label><input name="password" type="password" minlength="8" required class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm focus:outline-none focus:ring-2 focus:ring-lime"></div>
+            <label class="flex items-start gap-2 text-xs text-muted pt-1"><input type="checkbox" required class="mt-0.5 accent-ink"><span>I confirm I am 18 years or older and accept the Terms &amp; Privacy Policy.</span></label>
+            <p id="signupError" class="hidden text-xs font-bold text-[#b91c1c] bg-[#fef2f2] p-2.5 rounded-xl"></p>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-lime hover:bg-limeDark text-ink font-black text-sm transition">Create account</button>
+          </form>`);
+        $('#signupForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          const id = String(fd.get('id_number')).trim();
+          const errEl = $('#signupError');
+          const check = validateSAID(id);
+          if (!check.valid) {
+            errEl.textContent = check.reason;
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const email = String(fd.get('email')).trim().toLowerCase();
+          const username = String(fd.get('username')).trim();
+          const user = {
+            id: 'u_' + Date.now(),
+            full_name: String(fd.get('full_name')).trim(),
+            username,
+            email,
+            id_number_masked: id.slice(0, 6) + '****' + id.slice(10),
+            wallet_balance: 0,
+            entry_status: 'none',
+            status: 'active',
+            flagged: false,
+            demo_score: 0
+          };
+          state.users.unshift(user);
+          state.currentUser = user;
+          state.messages.unshift({
+            id: 'm_' + Date.now(),
+            to: email,
+            title: `Welcome, ${user.username}!`,
+            body: 'Your Arcknowledge December Wallet demo account is active. You have been signed in immediately.',
+            date: nowStr(),
+            read: false
+          });
+          state.auditLog.unshift({ id: 'a_' + Date.now(), time: nowStr(), action: `New demo account created: @${username} (${email})` });
+          saveState();
+          syncUI();
+          closeModal();
+          toast('Account created! Welcome to December Wallet.');
+        });
+      }
+
+      function openSignIn() {
+        openModal(`
+          <h2 class="text-2xl font-black text-ink">Welcome back</h2>
+          <p class="text-xs text-muted mt-1">Sign in to your preview account.</p>
+          <form id="signinForm" class="mt-5 space-y-3.5">
+            <div><label class="block text-xs font-extrabold mb-1">Email</label><input name="email" type="email" required value="thabo@example.co.za" class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm focus:outline-none focus:ring-2 focus:ring-lime"></div>
+            <div><label class="block text-xs font-extrabold mb-1">Password</label><input name="password" type="password" required value="demo12345" class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm focus:outline-none focus:ring-2 focus:ring-lime"></div>
+            <p class="text-[11px] text-muted bg-paper p-2.5 rounded-xl">Demo shortcut: prefilled with a sample account for quick preview.</p>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-ink text-white font-black text-sm hover:opacity-90 transition">Sign in</button>
+          </form>`);
+        $('#signinForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = String(new FormData(e.target).get('email')).trim().toLowerCase();
+          let found = state.users.find(u => u.email.toLowerCase() === email);
+          if (!found) {
+            found = {
+              id: 'u_' + Date.now(),
+              full_name: email.split('@')[0],
+              username: email.split('@')[0],
+              email,
+              id_number_masked: '900101****088',
+              wallet_balance: 0,
+              entry_status: 'none',
+              status: 'active',
+              flagged: false
+            };
+            state.users.unshift(found);
+          }
+          state.currentUser = found;
+          saveState();
+          syncUI();
+          closeModal();
+          toast(`Signed in as @${found.username}`);
+        });
+      }
+
+      function openDeposit() {
+        const bankRows = [
+          ['Bank', '[Bank Name Placeholder]'],
+          ['Account Holder', '[Account Holder Placeholder]'],
+          ['Account Number', '[Account Number Placeholder]'],
+          ['Account Type', '[Account Type Placeholder]'],
+          ['Branch Code', '[Branch Code Placeholder]'],
+          ['Reference Format', '[DW-USERNAME]']
+        ];
+        openModal(`
+          <div class="flex items-center gap-2 mb-1">
+            <h2 class="text-2xl font-black text-ink">Deposit · R21.00</h2>
+            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${state.depositsOpen ? 'bg-lime text-ink' : 'bg-[#fef2f2] text-[#b91c1c]'}">${state.depositsOpen ? 'Open' : 'Switch Off'}</span>
+          </div>
+          <p class="text-xs text-muted">Fixed entry amount of <strong>R21.00</strong> (includes R7.00 joining fee). Configurable banking placeholders below:</p>
+          ${!state.depositsOpen ? `<div class="mt-3 p-3 rounded-xl bg-[#fff7ed] border border-[#fed7aa] text-[#9a3412] text-xs font-semibold">Note: The Admin "Open deposits" switch is currently OFF by default (for legal review). You can still test the upload flow or toggle it ON in the Admin dashboard.</div>` : ''}
+          <div class="mt-4 space-y-2">
+            ${bankRows.map(([k, v]) => `
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-paper border border-line text-xs">
+                <div><span class="block text-[10px] text-muted font-bold">${k}</span><strong class="text-ink">${v}</strong></div>
+                <button type="button" data-copy="${v}" data-label="${k}" class="px-2.5 py-1.5 rounded-lg bg-[#e0edb2] hover:bg-lime text-ink font-extrabold transition">Copy</button>
+              </div>`).join('')}
+          </div>
+          <form id="depositForm" class="mt-4 space-y-3">
+            <div>
+              <label class="block text-xs font-extrabold mb-1">Proof of payment (PDF, PNG, JPG/JPEG · max 10MB)</label>
+              <input id="popFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-ink file:text-lime file:font-bold border border-line rounded-xl p-2 bg-paper/50">
+              <p id="popFileMsg" class="text-[11px] text-muted mt-1">Select a valid file to enable submission.</p>
+            </div>
+            <button id="popSubmitBtn" type="submit" disabled class="w-full py-3 rounded-2xl bg-lime text-ink font-black text-sm disabled:opacity-40 disabled:cursor-not-allowed transition">
+              Done with payment
+            </button>
+          </form>`);
+        $('#modalBody').querySelectorAll('[data-copy]').forEach(b => {
+          b.addEventListener('click', () => copyText(b.dataset.copy, b.dataset.label));
+        });
+        const fileInput = $('#popFileInput');
+        const submitBtn = $('#popSubmitBtn');
+        const msgEl = $('#popFileMsg');
+        fileInput.addEventListener('change', () => {
+          const f = fileInput.files[0];
+          if (!f) { submitBtn.disabled = true; return; }
+          const validExt = /\.(pdf|png|jpe?g)$/i.test(f.name);
+          const validSize = f.size <= 10 * 1024 * 1024;
+          if (!validExt) {
+            msgEl.textContent = 'Invalid file type. Use PDF, PNG, JPG, or JPEG.';
+            msgEl.className = 'text-[11px] text-[#b91c1c] font-bold mt-1';
+            submitBtn.disabled = true;
+          } else if (!validSize) {
+            msgEl.textContent = 'File exceeds 10MB limit.';
+            msgEl.className = 'text-[11px] text-[#b91c1c] font-bold mt-1';
+            submitBtn.disabled = true;
+          } else {
+            msgEl.textContent = `Ready: ${f.name} (${(f.size/1024).toFixed(0)} KB)`;
+            msgEl.className = 'text-[11px] text-[#4d6e00] font-bold mt-1';
+            submitBtn.disabled = false;
+          }
+        });
+        $('#depositForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!state.currentUser) {
+            toast('Please sign in or create an account first', 'error');
+            openSignIn();
+            return;
+          }
+          const f = fileInput.files[0];
+          state.transactions.unshift({
+            id: 'tx_' + Date.now(),
+            userEmail: state.currentUser.email,
+            userName: state.currentUser.username,
+            type: 'deposit',
+            label: 'Entry Deposit (R21.00)',
+            amount: 21,
+            status: 'Pending',
+            file: f?.name || 'proof.pdf',
+            date: nowStr()
+          });
+          state.currentUser.entry_status = 'pending';
+          state.messages.unshift({
+            id: 'm_' + Date.now(),
+            to: state.currentUser.email,
+            title: 'Payment Proof Received',
+            body: 'Please wait for admin payment verification. Your entry activates once approved.',
+            date: nowStr(),
+            read: false
+          });
+          saveState();
+          syncUI();
+          openModal(`
+            <div class="text-center py-4">
+              <div class="w-14 h-14 mx-auto rounded-2xl bg-lime/30 text-ink flex items-center justify-center text-2xl font-black">⏳</div>
+              <h3 class="mt-4 text-xl font-black text-ink">Please wait for admin payment verification</h3>
+              <p class="mt-2 text-xs text-muted">Your proof of payment has been logged as pending. You can even approve it in the Admin dashboard preview (footer link).</p>
+              <button type="button" id="okBtn" class="mt-6 px-6 py-2.5 rounded-2xl bg-ink text-white font-black text-sm">Okay</button>
+            </div>`);
+          $('#okBtn').addEventListener('click', closeModal);
+        });
+      }
+
+      function openWithdraw() {
+        const bal = state.currentUser ? state.currentUser.wallet_balance : 0;
+        openModal(`
+          <h2 class="text-2xl font-black text-ink">Withdraw Funds</h2>
+          <p class="text-xs text-muted mt-1">Available balance: <strong class="text-ink">${fmtZAR(bal)}</strong>. Submitting opens WhatsApp to <strong>+27824598656</strong> with a prefilled request.</p>
+          <form id="withdrawForm" class="mt-4 space-y-3">
+            <div><label class="block text-xs font-extrabold mb-1">Bank</label>
+              <select name="bank" required class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm">
+                <option value="">Select bank</option>
+                ${SA_BANKS.map(b => `<option value="${b}">${b}</option>`).join('')}
+              </select>
+            </div>
+            <div><label class="block text-xs font-extrabold mb-1">Account Number</label><input name="account" inputmode="numeric" required class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm"></div>
+            <div><label class="block text-xs font-extrabold mb-1">Account Type</label>
+              <select name="type" required class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm">
+                <option value="">Select type</option>
+                <option>Savings</option>
+                <option>Cheque / Current</option>
+                <option>Transmission</option>
+              </select>
+            </div>
+            <div><label class="block text-xs font-extrabold mb-1">Email</label><input name="email" type="email" required value="${state.currentUser?.email || ''}" class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm"></div>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-lime hover:bg-limeDark text-ink font-black text-sm transition">Submit via WhatsApp</button>
+          </form>`);
+        $('#withdrawForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.target);
+          if (state.currentUser) {
+            state.withdrawals.unshift({
+              id: 'w_' + Date.now(),
+              user: state.currentUser.username,
+              bank: fd.get('bank'),
+              account: fd.get('account'),
+              type: fd.get('type'),
+              email: fd.get('email'),
+              status: 'Requested',
+              date: nowStr()
+            });
+            saveState();
+          }
+          const msg = `December Wallet withdrawal request%0ABank: ${encodeURIComponent(fd.get('bank'))}%0AAccount number: ${encodeURIComponent(fd.get('account'))}%0AAccount type: ${encodeURIComponent(fd.get('type'))}%0AEmail: ${encodeURIComponent(fd.get('email'))}`;
+          window.open('https://wa.me/27824598656?text=' + msg, '_blank');
+          toast('Withdrawal request recorded & WhatsApp opened');
+          closeModal();
+        });
+      }
+
+      function openTransactions() {
+        const u = state.currentUser;
+        const list = u ? state.transactions.filter(t => t.userEmail === u.email) : [];
+        openModal(`
+          <h2 class="text-2xl font-black text-ink">Transactions</h2>
+          <p class="text-xs text-muted mt-1">Deposits, R7.00 joining fees, prizes, and withdrawals.</p>
+          <div class="mt-4 space-y-2.5">
+            ${list.length === 0
+              ? `<div class="p-6 text-center rounded-2xl bg-paper border border-line text-xs text-muted">No transactions to display.</div>`
+              : list.map(t => `
+                <div class="flex items-center justify-between p-3 rounded-2xl bg-paper border border-line">
+                  <div>
+                    <div class="text-xs font-extrabold text-ink">${t.label}</div>
+                    <div class="text-[10px] text-muted">${t.date}</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-xs font-black ${t.amount >= 0 ? 'text-[#4d6e00]' : 'text-ink'}">${t.amount >= 0 ? '+' : ''}${fmtZAR(t.amount)}</div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${t.status === 'Approved' ? 'bg-lime text-ink' : t.status === 'Rejected' ? 'bg-[#fee2e2] text-[#b91c1c]' : 'bg-white text-muted'}">${t.status}</span>
+                  </div>
+                </div>`).join('')}
+          </div>`);
+      }
+
+      // ============================================================
+      // LEGAL MODALS
+      // ============================================================
+      const legalTexts = {
+        privacy: {
+          title: 'Privacy Policy (POPIA)',
+          body: `<p><strong>Draft notice:</strong> Review with a South African attorney before launch.</p>
+            <h4 class="font-black text-ink mt-3">1. Information We Collect</h4><p>Full name, username, 13-digit South African ID number (for 18+ verification), email address, payment references, and proof-of-payment files.</p>
+            <h4 class="font-black text-ink mt-3">2. Purpose & Storage</h4><p>Used strictly for account administration, fraud prevention, age verification, and competition integrity. Sensitive files belong in private encrypted storage buckets with strict access controls.</p>
+            <h4 class="font-black text-ink mt-3">3. Your Rights</h4><p>Under POPIA you may request access, correction, or deletion of your personal information subject to legal retention obligations.</p>`
+        },
+        terms: {
+          title: 'Terms of Use',
+          body: `<p>By accessing Arcknowledge December Wallet, you agree to provide accurate information, maintain one account per person, and refrain from using scripts, bots, auto-clickers, or duplicate sessions.</p>
+            <h4 class="font-black text-ink mt-3">Eligibility</h4><p>Participation is restricted to adults aged 18 years or older residing in South Africa.</p>`
+        },
+        conditions: {
+          title: 'Terms & Conditions',
+          body: `<h4 class="font-black text-ink">Entry & Fees</h4><p>Entry is R21.00 per person, which includes a R7.00 joining fee.</p>
+            <h4 class="font-black text-ink mt-3">Ranking & Tie-Breakers</h4><p>Players are ranked by highest verified server tap count during the official 1 December 2027 window. Ties are broken by who reached that count first.</p>
+            <h4 class="font-black text-ink mt-3">Pool Threshold & Refunds</h4><p>If fewer than 2,500,000 paid players join, the published official rules will specify whether full refunds or a proportional pool-sharing formula applies.</p>
+            <h4 class="font-black text-ink mt-3">Important Notice</h4><p>Paid-entry competitions may be regulated under South African law. Legal advice and approvals must be finalized before collecting live payments.</p>`
+        }
+      };
+
+      $$('[data-legal]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = legalTexts[btn.dataset.legal];
+          openModal(`<h2 class="text-2xl font-black text-ink">${item.title}</h2><div class="mt-3 text-xs sm:text-sm text-muted leading-relaxed space-y-2">${item.body}</div>`);
+        });
+      });
+
+      // ============================================================
+      // ADMIN LOGIN & DASHBOARD (Triggered by "No hassle Mzanzi!")
+      // ============================================================
+      $('#adminFooterBtn').addEventListener('click', () => {
+        openModal(`
+          <h2 class="text-2xl font-black text-ink">Administrator Access</h2>
+          <p class="text-xs text-muted mt-1">In production, admin roles are verified strictly on the server. Below is the interactive UI preview.</p>
+          <form id="adminLoginForm" class="mt-4 space-y-3">
+            <div><label class="block text-xs font-extrabold mb-1">Admin Email</label><input name="email" type="email" value="admin@arcknowledge.co.za" class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm"></div>
+            <div><label class="block text-xs font-extrabold mb-1">Password</label><input name="pass" type="password" value="demo-admin" class="w-full px-3.5 py-2.5 rounded-xl border border-line bg-paper/50 text-sm"></div>
+            <p class="text-[11px] text-muted bg-paper p-2.5 rounded-xl">Preview hint: click Sign in directly to inspect the full admin dashboard mockup.</p>
+            <button type="submit" class="w-full py-3 rounded-2xl bg-ink text-lime font-black text-sm hover:opacity-90 transition">Open Admin Dashboard</button>
+          </form>`);
+        $('#adminLoginForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          openAdminDashboard('approvals');
+        });
+      });
+
+      function openAdminDashboard(activeTab = 'approvals') {
+        const pendingDeps = state.transactions.filter(t => t.type === 'deposit' && t.status === 'Pending');
+        const tabs = [
+          ['approvals', `Approvals (${pendingDeps.length})`],
+          ['users', 'Users'],
+          ['earnings', 'Earnings'],
+          ['broadcast', 'Messaging'],
+          ['flagged', 'Flagged'],
+          ['withdrawals', 'Withdrawals'],
+          ['audit', 'Audit Log']
+        ];
+
+        let contentHtml = '';
+        if (activeTab === 'approvals') {
+          contentHtml = pendingDeps.length === 0
+            ? `<div class="p-6 text-center rounded-2xl bg-paper text-xs text-muted">No pending proof of payments. Submit a deposit to test approval!</div>`
+            : `<div class="space-y-2.5">${pendingDeps.map(tx => `
+                <div class="p-3.5 rounded-2xl bg-paper border border-line flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div>
+                    <strong class="text-ink">@${tx.userName}</strong> · ${fmtZAR(tx.amount)}
+                    <div class="text-[10px] text-muted">File: ${tx.file} · ${tx.date}</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <button type="button" data-approve="${tx.id}" class="px-3 py-1.5 rounded-lg bg-lime text-ink font-black">Approve</button>
+                    <button type="button" data-reject="${tx.id}" class="px-3 py-1.5 rounded-lg bg-[#fee2e2] text-[#b91c1c] font-bold">Reject</button>
+                  </div>
+                </div>`).join('')}</div>`;
+        } else if (activeTab === 'users') {
+          contentHtml = `
+            <input id="adminUserSearch" placeholder="Search by email or username..." class="w-full mb-3 px-3.5 py-2 rounded-xl border border-line bg-paper text-xs">
+            <div id="adminUsersTable" class="space-y-2 max-h-60 overflow-y-auto">
+              ${state.users.map(u => `
+                <div class="p-3 rounded-xl bg-paper border border-line flex items-center justify-between text-xs">
+                  <div><strong class="text-ink">@${u.username}</strong> <span class="text-muted">(${u.email})</span><div class="text-[10px] text-muted">Entry: ${u.entry_status} · Status: ${u.status}</div></div>
+                  <button type="button" data-toggle-suspend="${u.id}" class="px-2.5 py-1 rounded-lg bg-white border border-line font-bold">${u.status === 'active' ? 'Suspend' : 'Unsuspend'}</button>
+                </div>`).join('')}
+            </div>`;
+        } else if (activeTab === 'earnings') {
+          contentHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-5 rounded-2xl bg-lime text-ink"><span class="text-[10px] font-black uppercase">Total Joining Fees (R7.00 ea)</span><strong class="block text-2xl font-black mt-1">${fmtZAR(state.joiningFeeEarnings)}</strong></div>
+              <div class="p-5 rounded-2xl bg-ink text-white"><span class="text-[10px] font-bold uppercase text-[#c7d4b2]">Paid Players</span><strong class="block text-2xl font-black mt-1">${state.paidPlayersCount.toLocaleString('en-ZA')}</strong></div>
+            </div>`;
+        } else if (activeTab === 'broadcast') {
+          contentHtml = `
+            <form id="broadcastForm" class="space-y-3">
+              <input name="title" required placeholder="Message title..." class="w-full px-3.5 py-2 rounded-xl border border-line bg-paper text-xs">
+              <textarea name="body" required rows="3" placeholder="Broadcast message to all users..." class="w-full px-3.5 py-2 rounded-xl border border-line bg-paper text-xs"></textarea>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-lime text-ink font-black text-xs">Send Broadcast</button>
+            </form>`;
+        } else if (activeTab === 'flagged') {
+          const flagged = state.users.filter(u => u.flagged);
+          contentHtml = flagged.length === 0
+            ? `<div class="p-5 text-center bg-paper rounded-2xl text-xs text-muted">No flagged players.</div>`
+            : flagged.map(u => `<div class="p-3 rounded-xl bg-[#fef2f2] border border-[#fecaca] text-xs flex justify-between"><span><strong class="text-[#991b1b]">@${u.username}</strong> — Unusual tap rate flagged</span><span class="font-bold text-[#991b1b]">Review</span></div>`).join('');
+        } else if (activeTab === 'withdrawals') {
+          contentHtml = state.withdrawals.length === 0
+            ? `<div class="p-5 text-center bg-paper rounded-2xl text-xs text-muted">No withdrawal requests recorded.</div>`
+            : state.withdrawals.map(w => `<div class="p-3 rounded-xl bg-paper border border-line text-xs flex justify-between"><div><strong>@${w.user}</strong> · ${w.bank} (${w.type})<div class="text-[10px] text-muted">${w.account} · ${w.date}</div></div><span class="font-bold">${w.status}</span></div>`).join('');
+        } else {
+          contentHtml = `<div class="space-y-2 max-h-60 overflow-y-auto">${state.auditLog.map(a => `<div class="p-2.5 rounded-xl bg-paper border border-line text-xs"><span class="text-[10px] text-muted block">${a.time}</span>${a.action}</div>`).join('')}</div>`;
+        }
+
+        openModal(`
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-line">
+            <div>
+              <h2 class="text-xl font-black text-ink">Admin Dashboard</h2>
+              <p class="text-[11px] text-muted">Demo preview mode · Never place service-role keys in front-end code.</p>
+            </div>
+            <label class="inline-flex items-center gap-2 bg-paper border border-line px-3 py-1.5 rounded-full text-xs font-extrabold cursor-pointer">
+              <input id="depositsToggle" type="checkbox" ${state.depositsOpen ? 'checked' : ''} class="accent-ink">
+              <span>Open deposits</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-1.5 my-4">
+            ${tabs.map(([id, label]) => `<button type="button" data-admin-tab="${id}" class="px-3 py-1.5 rounded-full text-[11px] font-extrabold ${activeTab === id ? 'bg-ink text-lime' : 'bg-paper text-muted hover:text-ink'}">${label}</button>`).join('')}
+          </div>
+          <div>${contentHtml}</div>`, true);
+
+        $('#depositsToggle').addEventListener('change', (e) => {
+          state.depositsOpen = e.target.checked;
+          state.auditLog.unshift({ id: 'a_' + Date.now(), time: nowStr(), action: `Open deposits switch set to ${state.depositsOpen ? 'ON' : 'OFF'}` });
+          saveState();
+          toast(`Deposits are now ${state.depositsOpen ? 'OPEN' : 'CLOSED'}`);
+        });
+
+        $('#modalBody').querySelectorAll('[data-admin-tab]').forEach(b => {
+          b.addEventListener('click', () => openAdminDashboard(b.dataset.adminTab));
+        });
+
+        $('#modalBody').querySelectorAll('[data-approve]').forEach(b => {
+          b.addEventListener('click', () => {
+            const tx = state.transactions.find(t => t.id === b.dataset.approve);
+            if (!tx) return;
+            tx.status = 'Approved';
+            state.paidPlayersCount++;
+            state.joiningFeeEarnings += 7;
+            const user = state.users.find(u => u.email === tx.userEmail);
+            if (user) { user.entry_status = 'paid'; }
+            if (state.currentUser?.email === tx.userEmail) { state.currentUser.entry_status = 'paid'; }
+            state.messages.unshift({
+              id: 'm_' + Date.now(),
+              to: tx.userEmail,
+              title: 'Deposit Verified! You are entered.',
+              body: 'Your R21.00 payment (incl. R7.00 joining fee) has been verified. Good luck on 1 December 2027!',
+              date: nowStr(),
+              read: false
+            });
+            state.auditLog.unshift({ id: 'a_' + Date.now(), time: nowStr(), action: `Approved deposit for @${tx.userName}` });
+            saveState(); syncUI(); toast('Deposit approved'); openAdminDashboard('approvals');
+          });
+        });
+
+        $('#modalBody').querySelectorAll('[data-reject]').forEach(b => {
+          b.addEventListener('click', () => {
+            const tx = state.transactions.find(t => t.id === b.dataset.reject);
+            if (!tx) return;
+            tx.status = 'Rejected';
+            const user = state.users.find(u => u.email === tx.userEmail);
+            if (user) user.entry_status = 'none';
+            if (state.currentUser?.email === tx.userEmail) state.currentUser.entry_status = 'none';
+            state.auditLog.unshift({ id: 'a_' + Date.now(), time: nowStr(), action: `Rejected deposit for @${tx.userName}` });
+            saveState(); syncUI(); toast('Deposit rejected', 'info'); openAdminDashboard('approvals');
+          });
+        });
+
+        $('#modalBody').querySelectorAll('[data-toggle-suspend]').forEach(b => {
+          b.addEventListener('click', () => {
+            const u = state.users.find(x => x.id === b.dataset.toggleSuspend);
+            if (!u) return;
+            u.status = u.status === 'active' ? 'suspended' : 'active';
+            saveState(); openAdminDashboard('users');
+          });
+        });
+
+        const bf = $('#broadcastForm');
+        if (bf) {
+          bf.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            state.messages.unshift({ id: 'm_' + Date.now(), to: 'all', title: String(fd.get('title')), body: String(fd.get('body')), date: nowStr(), read: false });
+            state.auditLog.unshift({ id: 'a_' + Date.now(), time: nowStr(), action: `Sent broadcast: "${fd.get('title')}"` });
+            saveState(); syncUI(); toast('Broadcast sent to all users'); openAdminDashboard('broadcast');
+          });
+        }
+      }
+
+      // Initialize UI
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
